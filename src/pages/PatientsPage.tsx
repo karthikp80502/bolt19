@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  User, Search, Filter, Plus, Eye, MessageSquare, 
-  Calendar, BarChart3, Heart, Clock, Star, Phone,
-  Mail, MapPin, Edit, Trash2, AlertTriangle
-} from 'lucide-react';
+import { User, Search, Filter, Plus, Eye, MessageSquare, Calendar, BarChart3, Heart, Clock, Star, Phone, Mail, MapPin, CreditCard as Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import toast from 'react-hot-toast';
