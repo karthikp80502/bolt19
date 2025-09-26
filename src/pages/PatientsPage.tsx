@@ -37,6 +37,8 @@ function PatientsPage() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [showPatientModal, setShowPatientModal] = useState(false);
   const [patients, setPatients] = useState<Patient[]>([]);
+  const [thisWeekSessions, setThisWeekSessions] = useState(0);
+  const [avgMoodScore, setAvgMoodScore] = useState(0);
 
   useEffect(() => {
     const loadPatients = () => {
@@ -105,6 +107,36 @@ function PatientsPage() {
       });
       
       setPatients(Array.from(patientMap.values()));
+      
+      // Calculate this week's sessions for current therapist
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      const thisWeekCompletedSessions = therapistBookings.filter((booking: any) => 
+        booking.status === 'completed' && new Date(booking.date) >= oneWeekAgo
+      );
+      setThisWeekSessions(thisWeekCompletedSessions.length);
+      
+      // Calculate average mood score for therapist's patients
+      const moodEntries = JSON.parse(localStorage.getItem('mindcare_mood_entries') || '[]');
+      const therapistPatientIds = new Set(therapistBookings.map((booking: any) => booking.patientId));
+      
+      // Filter mood entries for therapist's patients
+      const therapistPatientMoodEntries = moodEntries.filter((entry: any) => 
+        therapistPatientIds.has(entry.userId)
+      );
+      
+      if (therapistPatientMoodEntries.length > 0) {
+        const totalMoodIntensity = therapistPatientMoodEntries.reduce((sum: number, entry: any) => 
+          sum + (entry.moodIntensity || 5), 0
+        );
+        const avgMoodIntensity = totalMoodIntensity / therapistPatientMoodEntries.length;
+        // Convert from 1-10 scale to 1-5 scale and round to 1 decimal place
+        const scaledMoodScore = (avgMoodIntensity / 2);
+        setAvgMoodScore(Math.round(scaledMoodScore * 10) / 10);
+      } else {
+        // Default mood score if no mood entries found
+        setAvgMoodScore(3.8);
+      }
     };
 
     loadPatients();
@@ -385,8 +417,8 @@ function PatientsPage() {
             </motion.div>
           ))}
         </div>
-
-        {/* Patient Detail Modal */}
+          { title: 'This Week Sessions', value: thisWeekSessions.toString(), icon: Calendar, color: 'from-purple-500 to-pink-500' },
+          { title: 'Avg Mood Score', value: avgMoodScore.toString(), icon: Star, color: 'from-yellow-500 to-orange-500' }
         {showPatientModal && selectedPatient && (
           <motion.div
             initial={{ opacity: 0 }}
